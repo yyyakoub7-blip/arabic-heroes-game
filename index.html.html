@@ -1,0 +1,1897 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0284c7" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="أبطال اللغة العربية" />
+  <link id="app-manifest" rel="manifest" />
+  <title>مغامرات أبطال اللغة العربية - مدرسة الطفل المميز</title>
+  <style>
+    /* استيراد خط عربي واضح ومناسب للأطفال مع خطوط بديلة محلية للعمل دون اتصال */
+    @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&display=swap');
+
+    :root {
+      --bg-sky: #f0f9ff;
+      --bg-sun: #fffbeb;
+      --card-bg: #ffffff;
+      --primary: #0284c7;
+      --primary-dark: #0369a1;
+      --sun-color: #f59e0b;
+      --sun-bg: #fef3c7;
+      --moon-color: #6366f1;
+      --moon-bg: #e0e7ff;
+      --success: #16a34a;
+      --success-bg: #dcfce7;
+      --danger: #e11d48;
+      --danger-bg: #ffe4e6;
+      --text-main: #1e293b;
+      --text-muted: #475569;
+      --shadow-soft: 0 12px 30px rgba(2, 132, 199, 0.12);
+      --radius-lg: 28px;
+      --radius-md: 20px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Cairo', 'Tajawal', 'Segoe UI', Tahoma, sans-serif;
+      background: linear-gradient(135deg, #e0f2fe 0%, #fef9c3 50%, #ede9fe 100%);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding: 16px;
+      overflow-x: hidden;
+      direction: rtl;
+    }
+
+    /* الحاوية الرئيسية للعبة */
+    .game-wrapper {
+      width: 100%;
+      max-width: 960px;
+      background: var(--card-bg);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-soft);
+      border: 4px solid #bae6fd;
+      overflow: hidden;
+      position: relative;
+      margin: auto;
+    }
+
+    /* الشريط العلوي */
+    .top-bar {
+      background: linear-gradient(90deg, #0ea5e9, #38bdf8);
+      color: #ffffff;
+      padding: 14px 22px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .school-badge {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1.15rem;
+    }
+
+    .stats-bar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .stat-pill {
+      background: rgba(255, 255, 255, 0.22);
+      backdrop-filter: blur(4px);
+      padding: 6px 16px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 1.1rem;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      border: 2px solid rgba(255, 255, 255, 0.45);
+    }
+
+    .btn-icon {
+      background: #ffffff;
+      color: var(--primary-dark);
+      border: none;
+      border-radius: 999px;
+      padding: 8px 16px;
+      font-family: inherit;
+      font-weight: 800;
+      font-size: 1rem;
+      cursor: pointer;
+      box-shadow: 0 4px 0 #cbd5e1;
+      transition: transform 0.15s ease;
+    }
+
+    .btn-icon:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #cbd5e1;
+    }
+
+    /* الشاشات */
+    .screen {
+      display: none;
+      padding: 24px 22px 32px;
+      animation: fadeIn 0.35s ease;
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* شاشة البداية */
+    .start-header {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .logo-container {
+      width: 145px;
+      height: 145px;
+      margin: 0 auto 12px;
+      background: #ffffff;
+      border-radius: 50%;
+      padding: 10px;
+      box-shadow: 0 8px 20px rgba(245, 158, 11, 0.25);
+      border: 4px solid #fde68a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .logo-container img,
+    .logo-container svg {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .school-title {
+      font-size: 1.65rem;
+      font-weight: 900;
+      color: #0369a1;
+      margin-bottom: 6px;
+    }
+
+    .game-title {
+      font-size: 2.2rem;
+      font-weight: 900;
+      background: linear-gradient(90deg, #d97706, #0284c7, #7c3aed);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 14px;
+      line-height: 1.3;
+    }
+
+    /* بطاقة الشخصية الكرتونية الترحيبية */
+    .welcome-hero-box {
+      background: linear-gradient(135deg, #f0f9ff 0%, #fffbeb 100%);
+      border: 3px solid #7dd3fc;
+      border-radius: var(--radius-md);
+      padding: 18px 20px;
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      margin-bottom: 26px;
+      box-shadow: 0 6px 16px rgba(14, 165, 233, 0.08);
+    }
+
+    .hero-avatar {
+      flex-shrink: 0;
+      width: 105px;
+      height: 105px;
+      animation: floatHero 3s ease-in-out infinite;
+    }
+
+    @keyframes floatHero {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-7px); }
+    }
+
+    .speech-bubble {
+      background: #ffffff;
+      border-radius: 20px;
+      padding: 16px 20px;
+      font-size: 1.28rem;
+      font-weight: 700;
+      line-height: 1.7;
+      color: #0f172a;
+      border: 2px solid #bae6fd;
+      position: relative;
+      flex: 1;
+    }
+
+    /* بطاقات اختيار المستوى */
+    .levels-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 18px;
+    }
+
+    .level-card {
+      background: #ffffff;
+      border-radius: var(--radius-md);
+      padding: 20px;
+      text-align: center;
+      border: 3px solid #e2e8f0;
+      transition: all 0.2s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      position: relative;
+    }
+
+    .level-card.easy { border-color: #86efac; background: #f0fdf4; }
+    .level-card.medium { border-color: #fcd34d; background: #fffbeb; }
+    .level-card.hard { border-color: #c4b5fd; background: #f5f3ff; }
+
+    .level-card.locked {
+      opacity: 0.72;
+      filter: grayscale(0.25);
+    }
+
+    .level-badge {
+      display: inline-block;
+      padding: 6px 16px;
+      border-radius: 999px;
+      font-weight: 900;
+      font-size: 1.2rem;
+      margin: 0 auto;
+    }
+
+    .easy .level-badge { background: #bbf7d0; color: #166534; }
+    .medium .level-badge { background: #fde68a; color: #92400e; }
+    .hard .level-badge { background: #ddd6fe; color: #5b21b6; }
+
+    .level-desc {
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    .level-btn {
+      width: 100%;
+      padding: 14px 18px;
+      border: none;
+      border-radius: 16px;
+      font-family: inherit;
+      font-size: 1.22rem;
+      font-weight: 900;
+      color: #ffffff;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .easy .level-btn { background: #22c55e; box-shadow: 0 5px 0 #15803d; }
+    .medium .level-btn { background: #f59e0b; box-shadow: 0 5px 0 #b45309; }
+    .hard .level-btn { background: #8b5cf6; box-shadow: 0 5px 0 #5b21b6; }
+
+    .level-btn:active:not(:disabled) {
+      transform: translateY(4px);
+      box-shadow: 0 1px 0 rgba(0,0,0,0.2);
+    }
+
+    .level-btn:disabled {
+      background: #94a3b8;
+      box-shadow: 0 4px 0 #64748b;
+      cursor: not-allowed;
+    }
+
+    /* شاشة اللعب */
+    .play-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 3px dashed #e2e8f0;
+    }
+
+    .level-indicator {
+      font-size: 1.25rem;
+      font-weight: 900;
+      color: var(--primary-dark);
+      background: #e0f2fe;
+      padding: 8px 18px;
+      border-radius: 999px;
+    }
+
+    .progress-dots {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .dot {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: #e2e8f0;
+      color: #475569;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.05rem;
+      transition: all 0.25s ease;
+    }
+
+    .dot.active {
+      background: #0284c7;
+      color: #ffffff;
+      transform: scale(1.12);
+    }
+
+    .dot.done {
+      background: #22c55e;
+      color: #ffffff;
+    }
+
+    .question-box {
+      background: #f8fafc;
+      border: 3px solid #cbd5e1;
+      border-radius: var(--radius-md);
+      padding: 20px;
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .activity-tag {
+      display: inline-block;
+      background: #fef3c7;
+      color: #92400e;
+      border: 2px solid #fcd34d;
+      padding: 5px 16px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 1.05rem;
+      margin-bottom: 12px;
+    }
+
+    .illustration-stage {
+      width: 100%;
+      max-width: 280px;
+      height: 165px;
+      margin: 0 auto 14px;
+      background: #ffffff;
+      border-radius: 20px;
+      border: 2px solid #e2e8f0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8px;
+    }
+
+    .question-text {
+      font-size: 1.75rem;
+      font-weight: 900;
+      color: #0f172a;
+      line-height: 1.6;
+      margin-bottom: 8px;
+    }
+
+    .blank-slot {
+      display: inline-block;
+      min-width: 95px;
+      padding: 2px 16px;
+      border-bottom: 4px dashed #0284c7;
+      color: #0284c7;
+      background: #e0f2fe;
+      border-radius: 12px;
+      margin: 0 6px;
+    }
+
+    /* أزرار الخيارات المتعددة */
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 16px;
+      margin-top: 10px;
+    }
+
+    .option-btn {
+      background: #ffffff;
+      border: 3px solid #93c5fd;
+      border-radius: 20px;
+      padding: 18px 20px;
+      font-family: inherit;
+      font-size: 1.45rem;
+      font-weight: 900;
+      color: #1e3a8a;
+      cursor: pointer;
+      box-shadow: 0 5px 0 #93c5fd;
+      transition: all 0.15s ease;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      background: #eff6ff;
+      transform: translateY(-2px);
+    }
+
+    .option-btn:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 #93c5fd;
+    }
+
+    .option-btn.correct {
+      background: var(--success-bg);
+      border-color: var(--success);
+      color: #14532d;
+      box-shadow: 0 5px 0 var(--success);
+    }
+
+    .option-btn.wrong {
+      background: var(--danger-bg);
+      border-color: var(--danger);
+      color: #881337;
+      box-shadow: 0 5px 0 var(--danger);
+      animation: shake 0.35s ease;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(8px); }
+      75% { transform: translateX(-8px); }
+    }
+
+    /* نشاط السحب والإفلات (بيت الشمس وبيت القمر) */
+    .words-pool {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 14px;
+      min-height: 74px;
+      padding: 14px;
+      background: #f1f5f9;
+      border-radius: 20px;
+      border: 2px dashed #94a3b8;
+      margin-bottom: 20px;
+    }
+
+    .draggable-word {
+      background: #ffffff;
+      border: 3px solid #0284c7;
+      color: #0369a1;
+      padding: 12px 26px;
+      border-radius: 16px;
+      font-size: 1.5rem;
+      font-weight: 900;
+      cursor: grab;
+      box-shadow: 0 5px 0 #0284c7;
+      user-select: none;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .draggable-word.selected {
+      background: #fef08a;
+      border-color: #ca8a04;
+      color: #854d0e;
+      transform: scale(1.08);
+      box-shadow: 0 6px 0 #ca8a04;
+    }
+
+    .houses-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 18px;
+    }
+
+    .house-zone {
+      border-radius: 24px;
+      padding: 18px;
+      min-height: 195px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      cursor: pointer;
+    }
+
+    .house-zone.sun-house {
+      background: var(--sun-bg);
+      border: 4px dashed var(--sun-color);
+    }
+
+    .house-zone.moon-house {
+      background: var(--moon-bg);
+      border: 4px dashed var(--moon-color);
+    }
+
+    .house-zone.drag-over {
+      transform: scale(1.03);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.12);
+    }
+
+    .house-title {
+      font-size: 1.45rem;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .sun-house .house-title { color: #b45309; }
+    .moon-house .house-title { color: #3730a3; }
+
+    .house-items {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+    }
+
+    .placed-chip {
+      background: #ffffff;
+      padding: 8px 18px;
+      border-radius: 14px;
+      font-size: 1.35rem;
+      font-weight: 900;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.08);
+      border: 2px solid #22c55e;
+      color: #15803d;
+    }
+
+    /* نشاط المطابقة */
+    .match-container {
+      display: grid;
+      grid-template-columns: 1fr 1.6fr;
+      gap: 18px;
+      align-items: stretch;
+    }
+
+    .match-col {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .match-item {
+      background: #ffffff;
+      border: 3px solid #cbd5e1;
+      border-radius: 18px;
+      padding: 16px;
+      font-family: inherit;
+      font-size: 1.3rem;
+      font-weight: 900;
+      color: #1e293b;
+      cursor: pointer;
+      box-shadow: 0 4px 0 #cbd5e1;
+      transition: all 0.15s ease;
+      text-align: center;
+    }
+
+    .match-item.selected {
+      background: #fef08a;
+      border-color: #eab308;
+      box-shadow: 0 4px 0 #eab308;
+      transform: scale(1.03);
+    }
+
+    .match-item.matched {
+      background: #dcfce7;
+      border-color: #22c55e;
+      color: #166534;
+      box-shadow: 0 4px 0 #22c55e;
+      cursor: default;
+    }
+
+    /* شريط التغذية الراجعة والتشجيع */
+    .feedback-panel {
+      margin-top: 20px;
+      padding: 18px 22px;
+      border-radius: 20px;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 14px;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .feedback-panel.show {
+      display: flex;
+    }
+
+    .feedback-panel.success {
+      background: var(--success-bg);
+      border: 3px solid var(--success);
+      color: #14532d;
+    }
+
+    .feedback-panel.error {
+      background: var(--danger-bg);
+      border: 3px solid var(--danger);
+      color: #881337;
+    }
+
+    .feedback-msg {
+      font-size: 1.35rem;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .next-btn {
+      background: #0284c7;
+      color: #ffffff;
+      border: none;
+      border-radius: 16px;
+      padding: 12px 26px;
+      font-family: inherit;
+      font-size: 1.2rem;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 4px 0 #0369a1;
+    }
+
+    .next-btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #0369a1;
+    }
+
+    /* شاشة إكمال المستوى */
+    .level-complete-box {
+      text-align: center;
+      padding: 20px 10px;
+    }
+
+    .big-stars {
+      font-size: 3.2rem;
+      margin: 12px 0;
+    }
+
+    /* شاشة النهاية وشهادة التقدير */
+    .celebration-banner {
+      text-align: center;
+      background: linear-gradient(135deg, #fef3c7, #e0f2fe);
+      border: 4px solid #f59e0b;
+      border-radius: 24px;
+      padding: 22px;
+      margin-bottom: 22px;
+    }
+
+    .celebration-title {
+      font-size: 1.85rem;
+      font-weight: 900;
+      color: #b45309;
+      margin-bottom: 14px;
+      line-height: 1.5;
+    }
+
+    .summary-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+
+    .summary-card {
+      background: #ffffff;
+      border: 2px solid #bae6fd;
+      border-radius: 18px;
+      padding: 14px;
+      text-align: center;
+    }
+
+    .summary-card .num {
+      font-size: 1.7rem;
+      font-weight: 900;
+      color: #0284c7;
+    }
+
+    .summary-card .lbl {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: #475569;
+    }
+
+    /* شهادة التقدير الإلكترونية */
+    .certificate {
+      background: #fffdf7;
+      border: 8px double #d97706;
+      border-radius: 24px;
+      padding: 28px 22px;
+      text-align: center;
+      position: relative;
+      box-shadow: 0 12px 28px rgba(217, 119, 6, 0.16);
+      margin-bottom: 22px;
+    }
+
+    .cert-logo {
+      width: 110px;
+      height: 110px;
+      margin: 0 auto 10px;
+    }
+
+    .cert-school {
+      font-size: 1.45rem;
+      font-weight: 900;
+      color: #0369a1;
+      margin-bottom: 6px;
+    }
+
+    .cert-heading {
+      font-size: 2rem;
+      font-weight: 900;
+      color: #b45309;
+      margin-bottom: 12px;
+    }
+
+    .cert-body {
+      font-size: 1.3rem;
+      font-weight: 800;
+      color: #1e293b;
+      line-height: 1.8;
+      max-width: 650px;
+      margin: 0 auto 16px;
+    }
+
+    .cert-badge {
+      display: inline-block;
+      background: linear-gradient(90deg, #f59e0b, #eab308);
+      color: #ffffff;
+      padding: 10px 28px;
+      border-radius: 999px;
+      font-size: 1.4rem;
+      font-weight: 900;
+      box-shadow: 0 4px 12px rgba(245, 158, 11, 0.35);
+    }
+
+    .restart-btn {
+      background: linear-gradient(90deg, #16a34a, #22c55e);
+      color: #ffffff;
+      border: none;
+      border-radius: 20px;
+      padding: 16px 36px;
+      font-family: inherit;
+      font-size: 1.35rem;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 6px 0 #15803d;
+      display: block;
+      margin: 0 auto;
+    }
+
+    .restart-btn:active {
+      transform: translateY(4px);
+      box-shadow: 0 2px 0 #15803d;
+    }
+
+    /* قصاصات الاحتفال */
+    .confetti-piece {
+      position: fixed;
+      width: 12px;
+      height: 12px;
+      top: -20px;
+      z-index: 9999;
+      pointer-events: none;
+      animation: fall linear forwards;
+    }
+
+    @keyframes fall {
+      to {
+        transform: translateY(105vh) rotate(720deg);
+      }
+    }
+
+    @media (max-width: 640px) {
+      .welcome-hero-box {
+        flex-direction: column;
+        text-align: center;
+      }
+      .game-title { font-size: 1.7rem; }
+      .question-text { font-size: 1.45rem; }
+      .match-container { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="game-wrapper">
+    <!-- الشريط العلوي -->
+    <header class="top-bar">
+      <div class="school-badge">
+        <span>مدرسة الطفل المميز</span>
+      </div>
+      <div class="stats-bar">
+        <div class="stat-pill" title="عدد النجوم">
+          <span>⭐</span>
+          <span id="stars-count">٠</span>
+        </div>
+        <button type="button" class="btn-icon" id="install-app-btn" style="display: none; background: #fef08a; color: #854d0e;" onclick="installApp()">📲 تثبيت التطبيق</button>
+        <button type="button" class="btn-icon" id="sound-toggle" onclick="toggleSound()">🔊 الصوت</button>
+        <button type="button" class="btn-icon" onclick="goHome()">🏠 البداية</button>
+      </div>
+    </header>
+
+    <!-- أولا: شاشة البداية -->
+    <section id="screen-start" class="screen active">
+      <div class="start-header">
+        <div class="logo-container" id="start-logo-box"></div>
+        <h2 class="school-title">مدرسة الطفل المميز</h2>
+        <h1 class="game-title">مغامرات أبطال اللغة العربية</h1>
+      </div>
+
+      <div class="welcome-hero-box">
+        <div class="hero-avatar" aria-hidden="true">
+          <!-- شخصية بطل اللغة العربية الكرتونية -->
+          <svg viewBox="0 0 120 120">
+            <circle cx="60" cy="60" r="54" fill="#fde68a" stroke="#f59e0b" stroke-width="4"/>
+            <circle cx="60" cy="64" r="34" fill="#ffedd5"/>
+            <path d="M28 52 Q60 22 92 52 Q85 32 60 32 Q35 32 28 52 Z" fill="#1e293b"/>
+            <circle cx="48" cy="60" r="4.5" fill="#0f172a"/>
+            <circle cx="72" cy="60" r="4.5" fill="#0f172a"/>
+            <circle cx="49.5" cy="58.5" r="1.5" fill="#ffffff"/>
+            <circle cx="73.5" cy="58.5" r="1.5" fill="#ffffff"/>
+            <path d="M48 75 Q60 86 72 75" fill="none" stroke="#e11d48" stroke-width="4" stroke-linecap="round"/>
+            <polygon points="60,8 65,20 78,20 67,28 71,40 60,32 49,40 53,28 42,20 55,20" fill="#f59e0b"/>
+          </svg>
+        </div>
+        <div class="speech-bubble">
+          مرحبا بك في مغامرة جديدة! استعد لاكتشاف عالم الضمائر والشمس والقمر، واجمع النجوم لتصبح بطلا في اللغة العربية.
+        </div>
+      </div>
+
+      <div class="levels-grid">
+        <!-- المستوى الأول -->
+        <div class="level-card easy" id="card-level-0">
+          <span class="level-badge">المستوى السهل</span>
+          <p class="level-desc">الضمائر الأساسية والتمييز بين الشمس والقمر (٤ أسئلة)</p>
+          <button type="button" class="level-btn" onclick="startLevel(0)">ابدأ المستوى السهل</button>
+        </div>
+
+        <!-- المستوى الثاني -->
+        <div class="level-card medium locked" id="card-level-1">
+          <span class="level-badge">المستوى المتوسط</span>
+          <p class="level-desc">ضمائر المثنى والجمع وتصنيف الكلمات (٥ أسئلة)</p>
+          <button type="button" class="level-btn" id="btn-level-1" onclick="startLevel(1)" disabled>🔒 مغلق</button>
+        </div>
+
+        <!-- المستوى الثالث -->
+        <div class="level-card hard locked" id="card-level-2">
+          <span class="level-badge">المستوى الصعب</span>
+          <p class="level-desc">اكتشاف الخطأ والمطابقة واللام المنطوقة (٦ أسئلة)</p>
+          <button type="button" class="level-btn" id="btn-level-2" onclick="startLevel(2)" disabled>🔒 مغلق</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ثانيا: شاشة اللعب والأسئلة -->
+    <section id="screen-play" class="screen">
+      <div class="play-header">
+        <div class="level-indicator" id="current-level-title">المستوى السهل</div>
+        <div class="progress-dots" id="progress-dots"></div>
+      </div>
+
+      <div id="question-container"></div>
+
+      <div class="feedback-panel" id="feedback-panel">
+        <div class="feedback-msg" id="feedback-msg"></div>
+        <button type="button" class="next-btn" id="next-btn" onclick="nextQuestion()">السؤال التالي ⬅</button>
+      </div>
+    </section>
+
+    <!-- ثالثا: شاشة إكمال المستوى -->
+    <section id="screen-level-done" class="screen">
+      <div class="level-complete-box">
+        <div class="big-stars">⭐⭐⭐</div>
+        <h2 class="game-title" id="level-done-title">أحسنت! أكملت المستوى بنجاح!</h2>
+        <p class="speech-bubble" style="max-width: 600px; margin: 0 auto 22px;" id="level-done-summary"></p>
+        <button type="button" class="restart-btn" id="continue-level-btn" onclick="continueAfterLevel()">الانتقال إلى المستوى التالي ⬅</button>
+      </div>
+    </section>
+
+    <!-- رابعا: شاشة النهاية الاحتفالية وشهادة التقدير -->
+    <section id="screen-end" class="screen">
+      <div class="celebration-banner">
+        <div style="font-size: 2.6rem; margin-bottom: 6px;">🎉🏆⭐🏆🎉</div>
+        <h2 class="celebration-title">تهانينا! لقد أصبحت بطلا في اللغة العربية في مدرسة الطفل المميز.</h2>
+      </div>
+
+      <div class="summary-cards" id="final-summary-cards"></div>
+
+      <div class="certificate">
+        <div class="cert-logo" id="cert-logo-box"></div>
+        <div class="cert-school">مدرسة الطفل المميز</div>
+        <div class="cert-heading">شهادة تقدير إلكترونية</div>
+        <p class="cert-body">
+          تمنح إدارة مدرسة الطفل المميز هذه الشهادة إلى الطالب المبدع لإتمامه جميع مستويات لعبة مغامرات أبطال اللغة العربية بنجاح وتفوق، وإتقانه مهارات الضمائر واللام الشمسية واللام القمرية.
+        </p>
+        <div class="cert-badge">بطل اللغة العربية</div>
+      </div>
+
+      <button type="button" class="restart-btn" onclick="resetGame()">إعادة اللعب والبدء من جديد 🔄</button>
+    </section>
+  </div>
+
+  <script>
+    /* =========================================================================
+       ١. تحويل الأرقام إلى الأرقام الهندية حصرا (١، ٢، ٣، ٤، ٥، ٦، ٧، ٨، ٩، ٠)
+       ========================================================================= */
+    function toIndic(value) {
+      const indicDigits = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
+      return String(value).replace(/\d/g, (d) => indicDigits[Number(d)]);
+    }
+
+    /* =========================================================================
+       ٢. شعار مدرسة الطفل المميز (الصورة المرفقة مع شعار SVG مطابق احتياطي)
+       ========================================================================= */
+    const fallbackSchoolLogoSVG = `
+      <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" aria-label="شعار مدرسة الطفل المميز">
+        <circle cx="100" cy="100" r="95" fill="#ffffff"/>
+        <!-- قوس الشمس وأشعتها -->
+        <path d="M45 145 A 68 68 0 1 1 165 85" fill="none" stroke="#f59e0b" stroke-width="6" stroke-linecap="round"/>
+        <circle cx="52" cy="65" r="18" fill="#f59e0b"/>
+        <g stroke="#f59e0b" stroke-width="3.5" stroke-linecap="round">
+          <line x1="52" y1="35" x2="52" y2="43"/>
+          <line x1="25" y1="50" x2="33" y2="55"/>
+          <line x1="20" y1="72" x2="29" y2="70"/>
+          <line x1="32" y1="90" x2="39" y2="83"/>
+          <line x1="72" y1="42" x2="66" y2="49"/>
+        </g>
+        <!-- جذع الشجرة على شكل قلم رصاص -->
+        <polygon points="92,95 108,95 108,155 100,175 92,155" fill="#92400e"/>
+        <polygon points="92,155 108,155 100,175" fill="#fbbf24"/>
+        <polygon points="97,168 103,168 100,175" fill="#1e293b"/>
+        <!-- أوراق الشجرة الملونة -->
+        <ellipse cx="75" cy="78" rx="10" ry="6" transform="rotate(-30 75 78)" fill="#dc2626"/>
+        <ellipse cx="95" cy="62" rx="10" ry="6" transform="rotate(-15 95 62)" fill="#16a34a"/>
+        <ellipse cx="118" cy="66" rx="10" ry="6" transform="rotate(20 118 66)" fill="#f59e0b"/>
+        <ellipse cx="132" cy="84" rx="10" ry="6" transform="rotate(35 132 84)" fill="#dc2626"/>
+        <ellipse cx="105" cy="82" rx="9" ry="5" fill="#65a30d"/>
+        <ellipse cx="85" cy="92" rx="9" ry="5" fill="#f97316"/>
+        <!-- طفل أزرق بقبعة تخرج -->
+        <circle cx="62" cy="120" r="10" fill="#0284c7"/>
+        <polygon points="50,111 62,105 74,111 62,116" fill="#0369a1"/>
+        <path d="M46 126 Q62 136 78 126 L70 152 L75 170 L64 170 L62 154 L58 170 L48 170 L54 152 Z" fill="#0284c7"/>
+        <!-- طفل أحمر بقبعة تخرج -->
+        <circle cx="138" cy="120" r="10" fill="#dc2626"/>
+        <polygon points="126,111 138,105 150,111 138,116" fill="#991b1b"/>
+        <path d="M122 126 Q138 136 154 126 L146 152 L152 170 L141 170 L138 154 L134 170 L124 170 L130 152 Z" fill="#dc2626"/>
+        <!-- أرضية خضراء -->
+        <path d="M35 176 Q100 166 165 176" fill="none" stroke="#65a30d" stroke-width="6" stroke-linecap="round"/>
+      </svg>
+    `;
+
+    function renderSchoolLogo(containerId) {
+      const box = document.getElementById(containerId);
+      if (!box) return;
+      const img = document.createElement('img');
+      img.src = '1000532054.jpg';
+      img.alt = 'شعار مدرسة الطفل المميز';
+      img.onerror = function () {
+        box.innerHTML = fallbackSchoolLogoSVG;
+      };
+      box.innerHTML = '';
+      box.appendChild(img);
+    }
+
+    /* =========================================================================
+       ٣. المؤثرات الصوتية المبهجة باستخدام Web Audio API
+       ========================================================================= */
+    let soundEnabled = true;
+    let audioCtx = null;
+
+    function getAudioContext() {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (AudioContext) audioCtx = new AudioContext();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+      return audioCtx;
+    }
+
+    function playTone(freqs, durations, type = 'sine') {
+      if (!soundEnabled) return;
+      const ctx = getAudioContext();
+      if (!ctx) return;
+      let startTime = ctx.currentTime;
+      freqs.forEach((freq, idx) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, startTime);
+        gain.gain.setValueAtTime(0.16, startTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, startTime + durations[idx]);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(startTime);
+        osc.stop(startTime + durations[idx]);
+        startTime += durations[idx] * 0.85;
+      });
+    }
+
+    function playSuccessSound() {
+      playTone([523.25, 659.25, 783.99, 1046.5], [0.12, 0.12, 0.12, 0.28], 'triangle');
+    }
+
+    function playWrongSound() {
+      playTone([311.13, 261.63], [0.18, 0.26], 'sine');
+    }
+
+    function playCelebrationSound() {
+      playTone([523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5], [0.12, 0.12, 0.12, 0.2, 0.12, 0.4], 'triangle');
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      document.getElementById('sound-toggle').textContent = soundEnabled ? '🔊 الصوت' : '🔇 صامت';
+    }
+
+    /* =========================================================================
+       ٤. الرسومات التوضيحية للأسئلة (SVG)
+       ========================================================================= */
+    const illustrations = {
+      boySchool: `
+        <svg viewBox="0 0 240 150">
+          <rect x="130" y="35" width="90" height="95" rx="8" fill="#fef3c7" stroke="#f59e0b" stroke-width="3"/>
+          <polygon points="122,35 175,10 228,35" fill="#dc2626"/>
+          <rect x="163" y="85" width="24" height="45" fill="#92400e"/>
+          <circle cx="65" cy="52" r="22" fill="#ffedd5"/>
+          <path d="M43 46 Q65 25 87 46" fill="#1e293b"/>
+          <circle cx="58" cy="50" r="3" fill="#0f172a"/>
+          <circle cx="72" cy="50" r="3" fill="#0f172a"/>
+          <path d="M58 60 Q65 67 72 60" fill="none" stroke="#e11d48" stroke-width="3" stroke-linecap="round"/>
+          <rect x="47" y="76" width="36" height="54" rx="12" fill="#0284c7"/>
+          <path d="M83 88 L65 98" stroke="#ffedd5" stroke-width="8" stroke-linecap="round"/>
+        </svg>`,
+      girlReading: `
+        <svg viewBox="0 0 240 150">
+          <circle cx="120" cy="48" r="23" fill="#ffedd5"/>
+          <path d="M95 55 Q95 22 120 22 Q145 22 145 55" fill="#7c2d12"/>
+          <circle cx="112" cy="47" r="3" fill="#0f172a"/>
+          <circle cx="128" cy="47" r="3" fill="#0f172a"/>
+          <path d="M113 58 Q120 64 127 58" fill="none" stroke="#e11d48" stroke-width="3" stroke-linecap="round"/>
+          <path d="M95 74 L145 74 L152 130 L88 130 Z" fill="#ec4899"/>
+          <polygon points="82,88 120,96 158,88 158,125 120,133 82,125" fill="#ffffff" stroke="#0284c7" stroke-width="3"/>
+          <line x1="120" y1="96" x2="120" y2="133" stroke="#0284c7" stroke-width="3"/>
+        </svg>`,
+      boyBall: `
+        <svg viewBox="0 0 240 150">
+          <line x1="20" y1="132" x2="220" y2="132" stroke="#22c55e" stroke-width="6" stroke-linecap="round"/>
+          <circle cx="90" cy="45" r="20" fill="#ffedd5"/>
+          <path d="M70 40 Q90 20 110 40" fill="#0f172a"/>
+          <circle cx="84" cy="44" r="2.8" fill="#0f172a"/>
+          <circle cx="96" cy="44" r="2.8" fill="#0f172a"/>
+          <path d="M84 53 Q90 59 96 53" fill="none" stroke="#e11d48" stroke-width="2.5"/>
+          <rect x="74" y="67" width="32" height="40" rx="10" fill="#f59e0b"/>
+          <line x1="82" y1="107" x2="76" y2="130" stroke="#1e293b" stroke-width="7" stroke-linecap="round"/>
+          <line x1="98" y1="107" x2="122" y2="118" stroke="#1e293b" stroke-width="7" stroke-linecap="round"/>
+          <circle cx="152" cy="116" r="16" fill="#ffffff" stroke="#0f172a" stroke-width="3"/>
+          <polygon points="152,107 159,113 156,121 148,121 145,113" fill="#0f172a"/>
+        </svg>`,
+      sunAndMoon: `
+        <svg viewBox="0 0 240 150">
+          <circle cx="72" cy="75" r="34" fill="#fbbf24" stroke="#f59e0b" stroke-width="4"/>
+          <g stroke="#f59e0b" stroke-width="4" stroke-linecap="round">
+            <line x1="72" y1="22" x2="72" y2="33"/>
+            <line x1="72" y1="117" x2="72" y2="128"/>
+            <line x1="19" y1="75" x2="30" y2="75"/>
+            <line x1="114" y1="75" x2="125" y2="75"/>
+          </g>
+          <path d="M175 38 A 38 38 0 1 0 198 106 A 28 28 0 1 1 175 38 Z" fill="#6366f1"/>
+          <polygon points="195,42 198,50 206,50 199,55 202,63 195,58 188,63 191,55 184,50 192,50" fill="#eab308"/>
+        </svg>`,
+      twoStudents: `
+        <svg viewBox="0 0 240 150">
+          <circle cx="80" cy="48" r="20" fill="#ffedd5"/>
+          <path d="M60 43 Q80 24 100 43" fill="#1e293b"/>
+          <rect x="62" y="70" width="36" height="45" rx="10" fill="#0284c7"/>
+          <circle cx="160" cy="48" r="20" fill="#ffedd5"/>
+          <path d="M140 43 Q160 24 180 43" fill="#334155"/>
+          <rect x="142" y="70" width="36" height="45" rx="10" fill="#16a34a"/>
+          <rect x="45" y="112" width="150" height="14" rx="6" fill="#d97706"/>
+        </svg>`,
+      childrenFlag: `
+        <svg viewBox="0 0 240 150">
+          <line x1="120" y1="18" x2="120" y2="132" stroke="#64748b" stroke-width="5" stroke-linecap="round"/>
+          <rect x="122" y="20" width="66" height="40" rx="4" fill="#16a34a"/>
+          <circle cx="65" cy="72" r="17" fill="#ffedd5"/>
+          <rect x="50" y="91" width="30" height="40" rx="8" fill="#0284c7"/>
+          <circle cx="175" cy="72" r="17" fill="#ffedd5"/>
+          <rect x="160" y="91" width="30" height="40" rx="8" fill="#ec4899"/>
+        </svg>`,
+      threeGirls: `
+        <svg viewBox="0 0 240 150">
+          <g>
+            <circle cx="55" cy="52" r="17" fill="#ffedd5"/>
+            <path d="M36 56 Q55 26 74 56" fill="#7c2d12"/>
+            <path d="M38 72 L72 72 L78 128 L32 128 Z" fill="#ec4899"/>
+          </g>
+          <g>
+            <circle cx="120" cy="48" r="18" fill="#ffedd5"/>
+            <path d="M100 52 Q120 22 140 52" fill="#451a03"/>
+            <path d="M102 69 L138 69 L144 128 L96 128 Z" fill="#8b5cf6"/>
+          </g>
+          <g>
+            <circle cx="185" cy="52" r="17" fill="#ffedd5"/>
+            <path d="M166 56 Q185 26 204 56" fill="#7c2d12"/>
+            <path d="M168 72 L202 72 L208 128 L162 128 Z" fill="#f59e0b"/>
+          </g>
+        </svg>`,
+      boysWalking: `
+        <svg viewBox="0 0 240 150">
+          <line x1="20" y1="134" x2="220" y2="134" stroke="#94a3b8" stroke-width="5"/>
+          <g transform="translate(-55,0)">
+            <circle cx="115" cy="48" r="16" fill="#ffedd5"/>
+            <rect x="102" y="66" width="26" height="38" rx="8" fill="#0284c7"/>
+            <line x1="110" y1="104" x2="104" y2="132" stroke="#1e293b" stroke-width="5"/>
+            <line x1="120" y1="104" x2="128" y2="132" stroke="#1e293b" stroke-width="5"/>
+          </g>
+          <g transform="translate(5,0)">
+            <circle cx="115" cy="48" r="16" fill="#ffedd5"/>
+            <rect x="102" y="66" width="26" height="38" rx="8" fill="#16a34a"/>
+            <line x1="110" y1="104" x2="104" y2="132" stroke="#1e293b" stroke-width="5"/>
+            <line x1="120" y1="104" x2="128" y2="132" stroke="#1e293b" stroke-width="5"/>
+          </g>
+          <g transform="translate(65,0)">
+            <circle cx="115" cy="48" r="16" fill="#ffedd5"/>
+            <rect x="102" y="66" width="26" height="38" rx="8" fill="#f59e0b"/>
+            <line x1="110" y1="104" x2="104" y2="132" stroke="#1e293b" stroke-width="5"/>
+            <line x1="120" y1="104" x2="128" y2="132" stroke="#1e293b" stroke-width="5"/>
+          </g>
+        </svg>`,
+      cleanSchool: `
+        <svg viewBox="0 0 240 150">
+          <rect x="155" y="75" width="36" height="52" rx="6" fill="#16a34a"/>
+          <rect x="150" y="68" width="46" height="10" rx="4" fill="#15803d"/>
+          <circle cx="85" cy="48" r="19" fill="#ffedd5"/>
+          <rect x="69" y="69" width="32" height="44" rx="10" fill="#0284c7"/>
+          <line x1="105" y1="75" x2="132" y2="128" stroke="#92400e" stroke-width="5"/>
+          <polygon points="124,122 140,122 144,135 120,135" fill="#f59e0b"/>
+        </svg>`,
+      parkFix: `
+        <svg viewBox="0 0 240 150">
+          <rect x="20" y="118" width="200" height="18" rx="8" fill="#22c55e"/>
+          <rect x="44" y="75" width="12" height="45" fill="#92400e"/>
+          <circle cx="50" cy="60" r="26" fill="#16a34a"/>
+          <circle cx="135" cy="62" r="17" fill="#ffedd5"/>
+          <rect x="121" y="81" width="28" height="36" rx="8" fill="#8b5cf6"/>
+          <circle cx="185" cy="108" r="12" fill="#f59e0b"/>
+        </svg>`,
+      matchingHero: `
+        <svg viewBox="0 0 240 150">
+          <rect x="35" y="30" width="70" height="36" rx="12" fill="#e0f2fe" stroke="#0284c7" stroke-width="3"/>
+          <rect x="135" y="30" width="70" height="36" rx="12" fill="#fef3c7" stroke="#f59e0b" stroke-width="3"/>
+          <rect x="35" y="84" width="70" height="36" rx="12" fill="#dcfce7" stroke="#16a34a" stroke-width="3"/>
+          <rect x="135" y="84" width="70" height="36" rx="12" fill="#ede9fe" stroke="#8b5cf6" stroke-width="3"/>
+          <path d="M105 48 C 120 48, 120 102, 135 102" fill="none" stroke="#0284c7" stroke-width="4" stroke-dasharray="6 4"/>
+          <path d="M105 102 C 120 102, 120 48, 135 48" fill="none" stroke="#16a34a" stroke-width="4" stroke-dasharray="6 4"/>
+        </svg>`,
+      flowerRose: `
+        <svg viewBox="0 0 240 150">
+          <line x1="120" y1="75" x2="120" y2="135" stroke="#16a34a" stroke-width="6" stroke-linecap="round"/>
+          <ellipse cx="105" cy="105" rx="14" ry="7" transform="rotate(-25 105 105)" fill="#22c55e"/>
+          <ellipse cx="135" cy="100" rx="14" ry="7" transform="rotate(25 135 100)" fill="#22c55e"/>
+          <circle cx="120" cy="42" r="14" fill="#f43f5e"/>
+          <circle cx="104" cy="54" r="14" fill="#e11d48"/>
+          <circle cx="136" cy="54" r="14" fill="#e11d48"/>
+          <circle cx="110" cy="70" r="14" fill="#f43f5e"/>
+          <circle cx="130" cy="70" r="14" fill="#f43f5e"/>
+          <circle cx="120" cy="58" r="11" fill="#fbbf24"/>
+        </svg>`
+    };
+
+    /* =========================================================================
+       ٥. بنك الأسئلة المدقق لغويا ونحويا وإملائيا بدقة تامة (بدون أي حركات أو تشكيل)
+       - المستوى الأول (السهل): ٤ أسئلة فقط
+       - المستوى الثاني (المتوسط): ٥ أسئلة فقط
+       - المستوى الثالث (الصعب): ٦ أسئلة فقط
+       ========================================================================= */
+    const levelsData = [
+      {
+        id: 0,
+        name: 'المستوى السهل',
+        questions: [
+          {
+            type: 'choice',
+            tag: 'شاهد الصورة وأكمل الجملة',
+            illustration: 'boySchool',
+            prompt: '____ احب مدرستي',
+            options: ['أنا', 'هو', 'هي'],
+            answer: 'أنا'
+          },
+          {
+            type: 'choice',
+            tag: 'اختر الضمير المناسب',
+            illustration: 'girlReading',
+            prompt: '____ تقرأ القصة',
+            options: ['هي', 'هو', 'نحن'],
+            answer: 'هي'
+          },
+          {
+            type: 'choice',
+            tag: 'شاهد الصورة واختر الضمير الذي يناسبها',
+            illustration: 'boyBall',
+            prompt: '____ يلعب بالكرة',
+            options: ['هو', 'هي', 'أنا'],
+            answer: 'هو'
+          },
+          {
+            type: 'sort',
+            tag: 'اسحب الكلمة وضعها في بيت الشمس أو بيت القمر',
+            illustration: 'sunAndMoon',
+            prompt: 'صنف الكلمتين إلى لام شمسية ولام قمرية',
+            items: [
+              { word: 'الشمس', target: 'sun' },
+              { word: 'القمر', target: 'moon' }
+            ]
+          }
+        ]
+      },
+      {
+        id: 1,
+        name: 'المستوى المتوسط',
+        questions: [
+          {
+            type: 'choice',
+            tag: 'أكمل الجملة بالضمير المناسب',
+            illustration: 'twoStudents',
+            prompt: '____ طالبان مجتهدان',
+            options: ['هما', 'هم', 'أنتم'],
+            answer: 'هما'
+          },
+          {
+            type: 'choice',
+            tag: 'اختر الإجابة الصحيحة',
+            illustration: 'childrenFlag',
+            prompt: '____ نحب وطننا',
+            options: ['نحن', 'أنا', 'هم'],
+            answer: 'نحن'
+          },
+          {
+            type: 'choice',
+            tag: 'أكمل الجملة بالضمير المناسب',
+            illustration: 'threeGirls',
+            prompt: '____ طالبات متعاونات',
+            options: ['أنتن', 'أنتم', 'هما'],
+            answer: 'أنتن'
+          },
+          {
+            type: 'choice',
+            tag: 'اختر الضمير المناسب',
+            illustration: 'boysWalking',
+            prompt: '____ يذهبون إلى المدرسة',
+            options: ['هم', 'هما', 'نحن'],
+            answer: 'هم'
+          },
+          {
+            type: 'sort',
+            tag: 'اسحب الكلمة وضعها في بيت الشمس أو بيت القمر',
+            illustration: 'sunAndMoon',
+            prompt: 'صنف الكلمات إلى لام شمسية ولام قمرية',
+            items: [
+              { word: 'التفاح', target: 'sun' },
+              { word: 'الكتاب', target: 'moon' },
+              { word: 'السيارة', target: 'sun' },
+              { word: 'الباب', target: 'moon' }
+            ]
+          }
+        ]
+      },
+      {
+        id: 2,
+        name: 'المستوى الصعب',
+        questions: [
+          {
+            type: 'choice',
+            tag: 'أكمل الجملة بالضمير المناسب',
+            illustration: 'twoStudents',
+            prompt: '____ يدرسان دروسهما',
+            options: ['هما', 'هم', 'أنتما'],
+            answer: 'هما'
+          },
+          {
+            type: 'choice',
+            tag: 'اختر الضمير المناسب',
+            illustration: 'cleanSchool',
+            prompt: '____ نحافظ على نظافة مدرستنا',
+            options: ['نحن', 'أنتم', 'هم'],
+            answer: 'نحن'
+          },
+          {
+            type: 'choice',
+            tag: 'اكتشف الخطأ في الجملة واختر التصحيح المناسب',
+            illustration: 'parkFix',
+            prompt: 'اكتشف الخطأ: «هم تلعبون في الحديقة»',
+            options: [
+              'هم يلعبون في الحديقة',
+              'هم تلعب في الحديقة',
+              'هم نلعب في الحديقة'
+            ],
+            answer: 'هم يلعبون في الحديقة'
+          },
+          {
+            type: 'match',
+            tag: 'طابق الضمير مع الجملة التي تناسبه',
+            illustration: 'matchingHero',
+            prompt: 'اختر الضمير ثم اختر الجملة المناسبة له',
+            pairs: [
+              { id: 'p1', left: 'أنت', right: 'تساعد والدك في العمل' },
+              { id: 'p2', left: 'أنتما', right: 'تكتبان الدرس بخط جميل' },
+              { id: 'p3', left: 'هن', right: 'يساعدن المحتاجين بكل سرور' }
+            ]
+          },
+          {
+            type: 'sort',
+            tag: 'اسحب الكلمة وضعها في بيت الشمس أو بيت القمر',
+            illustration: 'sunAndMoon',
+            prompt: 'صنف الكلمات إلى لام شمسية ولام قمرية',
+            items: [
+              { word: 'النجم', target: 'sun' },
+              { word: 'المدرسة', target: 'moon' },
+              { word: 'السماء', target: 'sun' },
+              { word: 'الحليب', target: 'moon' }
+            ]
+          },
+          {
+            type: 'choice',
+            tag: 'التمييز بين اللام المنطوقة وغير المنطوقة',
+            illustration: 'flowerRose',
+            prompt: 'اختر الكلمة التي تنطق فيها اللام',
+            options: ['الوردة', 'الزهرة', 'التفاح'],
+            answer: 'الوردة'
+          }
+        ]
+      }
+    ];
+
+    /* =========================================================================
+       ٦. إدارة حالة اللعبة والتنقل بين الشاشات
+       ========================================================================= */
+    const state = {
+      unlockedLevels: [true, false, false],
+      completedLevels: [false, false, false],
+      levelScores: [0, 0, 0],
+      currentLevel: 0,
+      currentQuestionIdx: 0,
+      questionSolved: false,
+      stars: 0,
+      selectedWordForTap: null,
+      selectedMatchLeft: null
+    };
+
+    const praiseMessages = [
+      'أحسنت! إجابة صحيحة!',
+      'رائع! أنت بطل!',
+      'ممتاز! إجابة موفقة!'
+    ];
+
+    function getRandomPraise() {
+      return praiseMessages[Math.floor(Math.random() * praiseMessages.length)];
+    }
+
+    function updateStarsDisplay() {
+      document.getElementById('stars-count').textContent = toIndic(state.stars);
+    }
+
+    function showScreen(screenId) {
+      document.querySelectorAll('.screen').forEach((s) => s.classList.remove('active'));
+      document.getElementById(screenId).classList.add('active');
+    }
+
+    function updateHomeLevelButtons() {
+      for (let i = 1; i <= 2; i++) {
+        const card = document.getElementById(`card-level-${i}`);
+        const btn = document.getElementById(`btn-level-${i}`);
+        if (state.unlockedLevels[i]) {
+          card.classList.remove('locked');
+          btn.disabled = false;
+          btn.textContent = i === 1 ? 'ابدأ المستوى المتوسط' : 'ابدأ المستوى الصعب';
+        } else {
+          card.classList.add('locked');
+          btn.disabled = true;
+          btn.textContent = '🔒 مغلق';
+        }
+      }
+    }
+
+    function goHome() {
+      updateHomeLevelButtons();
+      showScreen('screen-start');
+    }
+
+    function startLevel(levelIdx) {
+      if (!state.unlockedLevels[levelIdx]) return;
+      getAudioContext();
+      state.currentLevel = levelIdx;
+      state.currentQuestionIdx = 0;
+      state.levelScores[levelIdx] = 0;
+      document.getElementById('current-level-title').textContent = levelsData[levelIdx].name;
+      showScreen('screen-play');
+      renderQuestion();
+    }
+
+    /* =========================================================================
+       ٧. عرض السؤال الواحد وتفاعلاته
+       ========================================================================= */
+    function renderProgressDots() {
+      const level = levelsData[state.currentLevel];
+      const dotsEl = document.getElementById('progress-dots');
+      dotsEl.innerHTML = '';
+      level.questions.forEach((_, idx) => {
+        const dot = document.createElement('div');
+        dot.className = 'dot';
+        if (idx < state.currentQuestionIdx) dot.classList.add('done');
+        if (idx === state.currentQuestionIdx) dot.classList.add('active');
+        dot.textContent = toIndic(idx + 1);
+        dotsEl.appendChild(dot);
+      });
+    }
+
+    function hideFeedback() {
+      const panel = document.getElementById('feedback-panel');
+      panel.className = 'feedback-panel';
+      panel.style.display = 'none';
+    }
+
+    function showFeedback(isSuccess, text, showNextBtn = true) {
+      const panel = document.getElementById('feedback-panel');
+      const msg = document.getElementById('feedback-msg');
+      const nextBtn = document.getElementById('next-btn');
+
+      panel.className = `feedback-panel show ${isSuccess ? 'success' : 'error'}`;
+      panel.style.display = 'flex';
+      msg.innerHTML = `<span>${isSuccess ? '🌟' : '💡'}</span> <span>${text}</span>`;
+
+      const isLast = state.currentQuestionIdx === levelsData[state.currentLevel].questions.length - 1;
+      nextBtn.textContent = isLast ? 'إنهاء المستوى ⬅' : 'السؤال التالي ⬅';
+      nextBtn.style.display = showNextBtn ? 'inline-block' : 'none';
+    }
+
+    function awardStarOnce() {
+      if (!state.questionSolved) {
+        state.questionSolved = true;
+        state.stars += 1;
+        state.levelScores[state.currentLevel] += 1;
+        updateStarsDisplay();
+      }
+    }
+
+    function renderQuestion() {
+      state.questionSolved = false;
+      state.selectedWordForTap = null;
+      state.selectedMatchLeft = null;
+      hideFeedback();
+      renderProgressDots();
+
+      const level = levelsData[state.currentLevel];
+      const q = level.questions[state.currentQuestionIdx];
+      const container = document.getElementById('question-container');
+
+      const formattedPrompt = q.prompt.replace('____', '<span class="blank-slot" id="blank-slot">؟</span>');
+
+      let html = `
+        <div class="question-box">
+          <div class="activity-tag">${q.tag}</div>
+          <div class="illustration-stage">${illustrations[q.illustration] || ''}</div>
+          <div class="question-text">${formattedPrompt}</div>
+        </div>
+      `;
+
+      if (q.type === 'choice') {
+        html += `<div class="options-grid">`;
+        q.options.forEach((opt) => {
+          html += `<button type="button" class="option-btn" onclick="handleChoice(this, '${opt}')">${opt}</button>`;
+        });
+        html += `</div>`;
+        container.innerHTML = html;
+      } else if (q.type === 'sort') {
+        html += `
+          <div class="words-pool" id="words-pool"></div>
+          <div class="houses-grid">
+            <div class="house-zone sun-house" id="zone-sun"
+                 ondragover="allowDrop(event)"
+                 ondragleave="leaveDrop(event)"
+                 ondrop="handleDrop(event, 'sun')"
+                 onclick="handleZoneTap('sun')">
+              <div class="house-title">☀️ بيت الشمس (اللام الشمسية)</div>
+              <div class="house-items" id="items-sun"></div>
+            </div>
+            <div class="house-zone moon-house" id="zone-moon"
+                 ondragover="allowDrop(event)"
+                 ondragleave="leaveDrop(event)"
+                 ondrop="handleDrop(event, 'moon')"
+                 onclick="handleZoneTap('moon')">
+              <div class="house-title">🌙 بيت القمر (اللام القمرية)</div>
+              <div class="house-items" id="items-moon"></div>
+            </div>
+          </div>
+        `;
+        container.innerHTML = html;
+        initSortWords(q.items);
+      } else if (q.type === 'match') {
+        html += `
+          <div class="match-container">
+            <div class="match-col" id="match-left-col"></div>
+            <div class="match-col" id="match-right-col"></div>
+          </div>
+        `;
+        container.innerHTML = html;
+        initMatchActivity(q.pairs);
+      }
+    }
+
+    /* --- منطق أسئلة الاختيار من متعدد --- */
+    function handleChoice(btn, chosen) {
+      const q = levelsData[state.currentLevel].questions[state.currentQuestionIdx];
+      if (state.questionSolved) return;
+
+      if (chosen === q.answer) {
+        btn.classList.add('correct');
+        const blank = document.getElementById('blank-slot');
+        if (blank) blank.textContent = chosen;
+        document.querySelectorAll('.option-btn').forEach((b) => (b.disabled = true));
+        playSuccessSound();
+        awardStarOnce();
+        showFeedback(true, `${getRandomPraise()} مجموع نجومك: ${toIndic(state.stars)} ⭐`, true);
+      } else {
+        btn.classList.add('wrong');
+        playWrongSound();
+        showFeedback(false, 'حاول مرة أخرى، أنت تستطيع!', false);
+        setTimeout(() => {
+          btn.classList.remove('wrong');
+        }, 550);
+      }
+    }
+
+    /* --- منطق نشاط السحب والإفلات (مع دعم النقر اللمسي) --- */
+    let remainingSortCount = 0;
+
+    function initSortWords(items) {
+      const pool = document.getElementById('words-pool');
+      remainingSortCount = items.length;
+      items.forEach((item, index) => {
+        const chip = document.createElement('div');
+        chip.className = 'draggable-word';
+        chip.id = `sort-word-${index}`;
+        chip.textContent = item.word;
+        chip.draggable = true;
+        chip.dataset.target = item.target;
+        chip.dataset.word = item.word;
+
+        chip.addEventListener('dragstart', (e) => {
+          e.dataTransfer.setData('text/plain', chip.id);
+          selectWordChip(chip);
+        });
+
+        chip.addEventListener('click', () => {
+          selectWordChip(chip);
+        });
+
+        pool.appendChild(chip);
+      });
+    }
+
+    function selectWordChip(chip) {
+      document.querySelectorAll('.draggable-word').forEach((c) => c.classList.remove('selected'));
+      chip.classList.add('selected');
+      state.selectedWordForTap = chip;
+    }
+
+    function allowDrop(e) {
+      e.preventDefault();
+      e.currentTarget.classList.add('drag-over');
+    }
+
+    function leaveDrop(e) {
+      e.currentTarget.classList.remove('drag-over');
+    }
+
+    function handleDrop(e, houseType) {
+      e.preventDefault();
+      e.currentTarget.classList.remove('drag-over');
+      const chipId = e.dataTransfer.getData('text/plain');
+      const chip = document.getElementById(chipId);
+      if (chip) placeWordInHouse(chip, houseType);
+    }
+
+    function handleZoneTap(houseType) {
+      if (state.selectedWordForTap) {
+        placeWordInHouse(state.selectedWordForTap, houseType);
+      }
+    }
+
+    function placeWordInHouse(chip, houseType) {
+      if (state.questionSolved) return;
+      const correctTarget = chip.dataset.target;
+      const wordText = chip.dataset.word;
+
+      if (correctTarget === houseType) {
+        playSuccessSound();
+        const placed = document.createElement('div');
+        placed.className = 'placed-chip';
+        placed.textContent = `✓ ${wordText}`;
+        document.getElementById(`items-${houseType}`).appendChild(placed);
+        chip.remove();
+        state.selectedWordForTap = null;
+        remainingSortCount -= 1;
+
+        if (remainingSortCount === 0) {
+          awardStarOnce();
+          showFeedback(true, `${getRandomPraise()} مجموع نجومك: ${toIndic(state.stars)} ⭐`, true);
+        } else {
+          showFeedback(true, 'رائع! أكمل تصنيف باقي الكلمات.', false);
+        }
+      } else {
+        playWrongSound();
+        showFeedback(false, 'حاول مرة أخرى، أنت تستطيع!', false);
+      }
+    }
+
+    /* --- منطق نشاط المطابقة --- */
+    let remainingMatchCount = 0;
+
+    function initMatchActivity(pairs) {
+      const leftCol = document.getElementById('match-left-col');
+      const rightCol = document.getElementById('match-right-col');
+      remainingMatchCount = pairs.length;
+
+      pairs.forEach((p) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'match-item';
+        btn.textContent = p.left;
+        btn.dataset.pairId = p.id;
+        btn.onclick = () => selectLeftMatch(btn);
+        leftCol.appendChild(btn);
+      });
+
+      // ترتيب الجمل في العمود المقابل بترتيب ثابت واضح غير متطابق أفقيا
+      const orderedRight = [pairs[1], pairs[2], pairs[0]];
+      orderedRight.forEach((p) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'match-item';
+        btn.textContent = p.right;
+        btn.dataset.pairId = p.id;
+        btn.onclick = () => selectRightMatch(btn);
+        rightCol.appendChild(btn);
+      });
+    }
+
+    function selectLeftMatch(btn) {
+      if (btn.classList.contains('matched') || state.questionSolved) return;
+      document.querySelectorAll('#match-left-col .match-item').forEach((b) => b.classList.remove('selected'));
+      btn.classList.add('selected');
+      state.selectedMatchLeft = btn;
+    }
+
+    function selectRightMatch(btn) {
+      if (btn.classList.contains('matched') || state.questionSolved) return;
+      if (!state.selectedMatchLeft) {
+        showFeedback(false, 'اختر الضمير أولا ثم اختر الجملة المناسبة له.', false);
+        return;
+      }
+
+      if (state.selectedMatchLeft.dataset.pairId === btn.dataset.pairId) {
+        playSuccessSound();
+        state.selectedMatchLeft.classList.remove('selected');
+        state.selectedMatchLeft.classList.add('matched');
+        btn.classList.add('matched');
+        state.selectedMatchLeft = null;
+        remainingMatchCount -= 1;
+
+        if (remainingMatchCount === 0) {
+          awardStarOnce();
+          showFeedback(true, `${getRandomPraise()} مجموع نجومك: ${toIndic(state.stars)} ⭐`, true);
+        } else {
+          showFeedback(true, 'أحسنت! طابق باقي الضمائر.', false);
+        }
+      } else {
+        playWrongSound();
+        showFeedback(false, 'حاول مرة أخرى، أنت تستطيع!', false);
+      }
+    }
+
+    /* =========================================================================
+       ٨. الانتقال بين الأسئلة والمستويات وشاشة النهاية
+       ========================================================================= */
+    function nextQuestion() {
+      const level = levelsData[state.currentLevel];
+      if (state.currentQuestionIdx + 1 < level.questions.length) {
+        state.currentQuestionIdx += 1;
+        renderQuestion();
+      } else {
+        completeCurrentLevel();
+      }
+    }
+
+    function completeCurrentLevel() {
+      const lvl = state.currentLevel;
+      state.completedLevels[lvl] = true;
+      if (lvl + 1 < levelsData.length) {
+        state.unlockedLevels[lvl + 1] = true;
+      }
+
+      const allDone = state.completedLevels.every(Boolean);
+      if (allDone) {
+        showEndCelebration();
+        return;
+      }
+
+      playCelebrationSound();
+      const totalQ = levelsData[lvl].questions.length;
+      const score = state.levelScores[lvl];
+      document.getElementById('level-done-title').textContent = `أحسنت! أكملت ${levelsData[lvl].name} بنجاح!`;
+      document.getElementById('level-done-summary').textContent =
+        `حصلت في هذا المستوى على ${toIndic(score)} من ${toIndic(totalQ)} نجوم، ومجموع نجومك الكلي الآن هو ${toIndic(state.stars)} نجمة.`;
+
+      const contBtn = document.getElementById('continue-level-btn');
+      if (lvl + 1 < levelsData.length) {
+        contBtn.textContent = `الانتقال إلى ${levelsData[lvl + 1].name} ⬅`;
+      } else {
+        contBtn.textContent = 'العودة لاختيار المستوى ⬅';
+      }
+      showScreen('screen-level-done');
+    }
+
+    function continueAfterLevel() {
+      if (state.currentLevel + 1 < levelsData.length) {
+        startLevel(state.currentLevel + 1);
+      } else {
+        goHome();
+      }
+    }
+
+    function showEndCelebration() {
+      playCelebrationSound();
+      launchConfetti();
+
+      const totalQuestions = levelsData.reduce((acc, l) => acc + l.questions.length, 0);
+      const totalCorrect = state.levelScores.reduce((acc, s) => acc + s, 0);
+
+      const summaryContainer = document.getElementById('final-summary-cards');
+      summaryContainer.innerHTML = `
+        <div class="summary-card">
+          <div class="num">${toIndic(totalCorrect)} / ${toIndic(totalQuestions)}</div>
+          <div class="lbl">عدد الإجابات الصحيحة</div>
+        </div>
+        <div class="summary-card">
+          <div class="num">${toIndic(state.stars)} ⭐</div>
+          <div class="lbl">مجموع النجوم</div>
+        </div>
+        <div class="summary-card">
+          <div class="num">${toIndic(state.levelScores[0])} / ${toIndic(levelsData[0].questions.length)}</div>
+          <div class="lbl">نتيجة المستوى السهل</div>
+        </div>
+        <div class="summary-card">
+          <div class="num">${toIndic(state.levelScores[1])} / ${toIndic(levelsData[1].questions.length)}</div>
+          <div class="lbl">نتيجة المستوى المتوسط</div>
+        </div>
+        <div class="summary-card">
+          <div class="num">${toIndic(state.levelScores[2])} / ${toIndic(levelsData[2].questions.length)}</div>
+          <div class="lbl">نتيجة المستوى الصعب</div>
+        </div>
+      `;
+
+      showScreen('screen-end');
+    }
+
+    function resetGame() {
+      state.unlockedLevels = [true, false, false];
+      state.completedLevels = [false, false, false];
+      state.levelScores = [0, 0, 0];
+      state.currentLevel = 0;
+      state.currentQuestionIdx = 0;
+      state.stars = 0;
+      updateStarsDisplay();
+      goHome();
+    }
+
+    function launchConfetti() {
+      const colors = ['#f59e0b', '#0284c7', '#22c55e', '#ec4899', '#8b5cf6'];
+      for (let i = 0; i < 45; i++) {
+        const piece = document.createElement('div');
+        piece.className = 'confetti-piece';
+        piece.style.left = `${Math.random() * 100}vw`;
+        piece.style.backgroundColor = colors[i % colors.length];
+        piece.style.borderRadius = i % 2 === 0 ? '50%' : '4px';
+        piece.style.animationDuration = `${2.2 + Math.random() * 2}s`;
+        document.body.appendChild(piece);
+        setTimeout(() => piece.remove(), 4500);
+      }
+    }
+
+    /* التهيئة عند تحميل الصفحة */
+    window.onload = function () {
+      renderSchoolLogo('start-logo-box');
+      renderSchoolLogo('cert-logo-box');
+      updateStarsDisplay();
+      updateHomeLevelButtons();
+      setupProgressiveWebApp();
+    };
+
+    /* =========================================================================
+       ٩. تهيئة اللعبة للعمل كتطبيق مستقل قابل للتثبيت (PWA)
+       ========================================================================= */
+    let deferredInstallPrompt = null;
+
+    function setupProgressiveWebApp() {
+      try {
+        const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="110" fill="#0284c7"/><circle cx="256" cy="256" r="190" fill="#fde68a"/><text x="256" y="305" font-size="210" text-anchor="middle" fill="#0369a1" font-family="sans-serif" font-weight="bold">ض</text></svg>`;
+        const iconUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(iconSvg);
+
+        const manifestData = {
+          name: 'مغامرات أبطال اللغة العربية - مدرسة الطفل المميز',
+          short_name: 'أبطال العربية',
+          start_url: '.',
+          display: 'standalone',
+          orientation: 'portrait',
+          background_color: '#e0f2fe',
+          theme_color: '#0284c7',
+          icons: [
+            { src: iconUrl, sizes: '192x192', type: 'image/svg+xml' },
+            { src: iconUrl, sizes: '512x512', type: 'image/svg+xml' }
+          ]
+        };
+
+        const manifestBlob = new Blob([JSON.stringify(manifestData)], { type: 'application/json' });
+        const manifestLink = document.getElementById('app-manifest');
+        if (manifestLink) {
+          manifestLink.href = URL.createObjectURL(manifestBlob);
+        }
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+          e.preventDefault();
+          deferredInstallPrompt = e;
+          const installBtn = document.getElementById('install-app-btn');
+          if (installBtn) installBtn.style.display = 'inline-block';
+        });
+
+        window.addEventListener('appinstalled', () => {
+          deferredInstallPrompt = null;
+          const installBtn = document.getElementById('install-app-btn');
+          if (installBtn) installBtn.style.display = 'none';
+        });
+      } catch (err) {
+        console.warn('تعذر تفعيل وضع التطبيق التقدمي:', err);
+      }
+    }
+
+    async function installApp() {
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      const { outcome } = await deferredInstallPrompt.userChoice;
+      if (outcome === 'accepted') {
+        deferredInstallPrompt = null;
+        document.getElementById('install-app-btn').style.display = 'none';
+      }
+    }
+  </script>
+</body>
+</html>
